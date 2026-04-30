@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Secret Diary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cover-color: #5d4037;
+            --paper-color: #fffef0;
+            --line-color: #b5d3e7;
+            /* DARKER INK - Much more visible now */
+            --pen-color: rgba(180, 20, 20, 0.7); 
+            --blue-ink: rgba(20, 50, 150, 0.6);
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #121212;
+            font-family: 'Patrick Hand', cursive;
+            perspective: 2000px;
+            overflow: hidden;
+            transition: background-color 1s ease;
+        }
+
+        .book {
+            width: 90vw;
+            max-width: 350px;
+            height: 480px;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .sheet {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left;
+            transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+            box-sizing: border-box;
+            border-radius: 0 15px 15px 0;
+            box-shadow: inset -5px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .back { transform: rotateY(180deg); background-color: var(--paper-color); }
+
+        .cover-front {
+            background-color: var(--cover-color);
+            color: #d4af37;
+            border-left: 10px solid #3e2723;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .page-style {
+            background-color: var(--paper-color);
+            background-image: linear-gradient(var(--line-color) 1px, transparent 1px);
+            background-size: 100% 30px;
+            overflow: hidden;
+        }
+
+        /* INTENSE DOODLE LAYER */
+        .doodle-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .doodle-item {
+            position: absolute;
+            user-select: none;
+            font-weight: bold;
+        }
+
+        .date {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 14px;
+            color: #666;
+            z-index: 5;
+            font-weight: bold;
+        }
+
+        h1 { color: #222; font-size: 26px; z-index: 10; position: relative; text-shadow: 1px 1px 0px white; }
+        p { color: #333; font-size: 20px; z-index: 10; position: relative; font-weight: bold; }
+
+        .btn {
+            margin-top: 20px;
+            padding: 10px 25px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 20px;
+            background: #d32f2f;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 4px #b71c1c;
+            z-index: 20;
+        }
+
+        .pass-input {
+            padding: 10px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 18px;
+            border: 2px solid #333;
+            border-radius: 5px;
+            width: 85%;
+            text-align: center;
+            margin-top: 10px;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .flipped { transform: rotateY(-165deg); }
+        .loading-dots:after { content: '.'; animation: dots 1.5s infinite; }
+        @keyframes dots { 0%, 20% { content: '.'; } 40% { content: '..'; } 60% { content: '...'; } 80%, 100% { content: ''; } }
+
+        @media (max-width: 480px) {
+            .book { height: 440px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="book">
+        
+        <!-- COVER -->
+        <div class="sheet" id="sheet1" style="z-index: 7;">
+            <div class="front cover-front" onclick="flip(1)">
+                <h2 style="border: 2px solid #d4af37; padding: 10px;">TOP SECRET</h2>
+                <div style="font-size: 50px;">❤️</div>
+                <p style="color: #d4af37; margin-top: 20px;">Personal Thoughts inside...</p>
+                <p style="font-size: 14px; opacity: 0.8;">(Click to open)</p>
+            </div>
+            <div class="back page-style"></div>
+        </div>
+
+        <!-- PAGE 2 -->
+        <div class="sheet" id="sheet2" style="z-index: 6;">
+            <div class="front page-style">
+                <span class="date">April 30, 2026</span>
+                <div class="doodle-layer"></div>
+                <h1>Wait! ✋</h1>
+                <p>Are you sure you want to read this?</p>
+                <button class="btn" onclick="flip(2)">I'm sure.</button>
+            </div>
+            <div class="back page-style"></div>
+        </div>
+
+        <!-- PAGE 3 -->
+        <div class="sheet" id="sheet3" style="z-index: 5;">
+            <div class="front page-style">
+                <span class="date">April 30, 2026</span>
+                <div class="doodle-layer"></div>
+                <h1>Promise me one thing...</h1>
+                <p>Ayaw katawa ha? Promise? 😂</p>
+                <button class="btn" onclick="flip(3)">I promise!</button>
+            </div>
+            <div class="back page-style"></div>
+        </div>
+
+        <!-- PAGE 4 -->
+        <div class="sheet" id="sheet4" style="z-index: 4;">
+            <div class="front page-style">
+                <span class="date">April 30, 2026</span>
+                <div class="doodle-layer"></div>
+                <h1>Okay... kani na gyud.</h1>
+                <p>I've been thinking about this person every single day.</p>
+                <button class="btn" onclick="flip(4)">Who is it?</button>
+            </div>
+            <div class="back page-style"></div>
+        </div>
+
+        <!-- PAGE 5 -->
+        <div class="sheet" id="sheet5" style="z-index: 3;">
+            <div class="front page-style">
+                <span class="date">April 30, 2026</span>
+                <div class="doodle-layer"></div>
+                <h1>Ganahan ka makahibalo kinsa ako CRUSH?</h1>
+                <p>Last chance to close the book... 😜</p>
+                <button class="btn" onclick="flip(5)">Kinsa man lagi?!</button>
+            </div>
+            <div class="back page-style"></div>
+        </div>
+
+        <!-- PAGE 6 -->
+        <div class="sheet" id="sheet6" style="z-index: 2;">
+            <div class="front page-style">
+                <span class="date">April 30, 2026</span>
+                <div class="doodle-layer"></div>
+                <h1 id="statusText">Security Check 🔒</h1>
+                <p id="subText">crush nimo, Basin? HAHAHAHHA</p>
+                <input type="text" id="passCode" class="pass-input" placeholder="Type password here...">
+                <button class="btn" id="revealBtn" onclick="checkPassword()">Unlock</button>
+            </div>
+            <div class="back page-style"></div>
+        </div>
+
+        <!-- PAGE 7 -->
+        <div class="sheet" id="sheet7" style="z-index: 1;">
+            <div class="front page-style">
+                <span class="date">April 30, 2026</span>
+                <div class="doodle-layer"></div>
+                <h1 style="font-size: 50px; color: #d32f2f;">Edi IKAW! ❤️</h1>
+                <p style="font-size: 22px; margin-top: 10px;">Ikaw ra gyud, wala nay lain. ✨</p>
+            </div>
+            <div class="back page-style"></div>
+        </div>
+    </div>
+
+    <script>
+        // CRANKED UP DOODLE SCRIPT
+        const doodles = ["❤️", "⭐", "✨", "xoxo", "♡", "I LOVE YOU", "SML", "KILIG", "✍️", "〰️", "♥", "‼️"];
+        const layers = document.querySelectorAll('.doodle-layer');
+
+        layers.forEach(layer => {
+            // Increased count to 60 per page for a "filled" look
+            for (let i = 0; i < 60; i++) {
+                const item = document.createElement('div');
+                item.className = 'doodle-item';
+                item.innerHTML = doodles[Math.floor(Math.random() * doodles.length)];
+                
+                // Random position
+                item.style.left = Math.random() * 95 + "%";
+                item.style.top = Math.random() * 95 + "%";
+                
+                // Random size and rotation
+                item.style.fontSize = (Math.random() * 25 + 12) + "px";
+                item.style.transform = `rotate(${Math.random() * 360}deg)`;
+                
+                // High visibility color switching
+                item.style.color = Math.random() > 0.5 ? 'var(--pen-color)' : 'var(--blue-ink)';
+                
+                // Higher opacity for that "heavy ink" look
+                item.style.opacity = Math.random() * 0.5 + 0.4; 
+                
+                layer.appendChild(item);
+            }
+        });
+
+        function flip(sheetNum) {
+            const sheet = document.getElementById(`sheet${sheetNum}`);
+            sheet.classList.add('flipped');
+            setTimeout(() => { sheet.style.zIndex = sheetNum; }, 600);
+        }
+
+        function checkPassword() {
+            const inputField = document.getElementById('passCode');
+            const input = inputField.value.toLowerCase().trim();
+            const status = document.getElementById('statusText');
+            const sub = document.getElementById('subText');
+            const btn = document.getElementById('revealBtn');
+
+            if (input === "gelo" || input === "jaylo") {
+                btn.style.display = 'none';
+                inputField.style.display = 'none';
+                status.innerHTML = "Access Granted";
+                status.classList.add('loading-dots');
+                sub.innerHTML = "Opening the truth...";
+
+                setTimeout(() => {
+                    status.classList.remove('loading-dots');
+                    status.innerHTML = "Wait for it...";
+                    setTimeout(() => {
+                        flip(6);
+                        document.body.style.backgroundColor = "#2e0707";
+                    }, 1500);
+                }, 2000);
+            } else {
+                sub.innerHTML = "Wrong password! Try again. 😂";
+                sub.style.color = "red";
+                inputField.value = "";
+                setTimeout(() => {
+                    sub.style.color = "#333";
+                    sub.innerHTML = 'crush nimo, Basin? HAHAHAHHA';
+                }, 2000);
+            }
+        }
+    </script>
+</body>
+</html>
